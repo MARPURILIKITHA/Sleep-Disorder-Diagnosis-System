@@ -1,0 +1,1 @@
+saved_at,patient_name,patient_id,age,sex,dob,contact,heart_rate_mean,heart_rate_min,heart_rate_max,heart_rate_std,spo2_mean,spo2_min,stress_level,prediction,confidence,solution

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-light-body">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleep Disorder Diagnosis</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+  <link rel="stylesheet" href="/static/css/doctor-dashboard.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script
+    defer src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body {
+      position: relative;
+    }
+
+    #watermark {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-25deg);
+      width: 85vmin;
+      height: 85vmin;
+      object-fit: contain;
+      opacity: 0.06;
+      pointer-events: none;
+      z-index: 0;
+      user-select: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <img id="watermark" src="/static/Sleep%20disorder%20image%20watermark.webp" alt="" aria-hidden="true" />
+
+  <header>
+    <div class="header-bar">
+      <div class="header-logo-wrap">
+        <img class="header-logo" src="/static/logo.jpg" alt="Logo" />
+      </div>
+      <div class="header-brand-text">
+        <h1>Sleep Disorder Diagnosis</h1>
+        <span class="header-tagline">ECG · SpO2 · Stress · Heart Rate</span>
+      </div>
+      <nav class="page-nav" aria-label="Main navigation">
+        <button type="button" class="btn active" id="navDiagnosis">New diagnosis</button>
+        <button type="button" class="btn secondary" id="navDashboard">Doctor dashboard</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <div id="viewDiagnosis" class="view-panel active">
+      <div class="card" id="patient-section">
+        <h2>Patient Details</h2>
+        <p class="card-intro">Enter the patient&apos;s name and details here. These will appear in the report and on the
+          Doctor dashboard. <span id="csvSavedMsg" style="display: none; color: #0d9488; font-size: 0.8rem;">Saved to
+            CSV.</span></p>
+        <fieldset class="form-section">
+          <legend class="sr-only">Patient details form</legend>
+        <div class="grid2">
+          <div>
+            <label for="pName">Patient Name</label>
+            <input type="text" id="pName" placeholder="Full name" required />
+          </div>
+          <div>
+            <label for="pId">Patient ID</label>
+            <input type="text" id="pId" placeholder="e.g. PT-001" inputmode="text" />
+          </div>
+          <div>
+            <label for="pAge">Age (years)</label>
+            <input type="number" id="pAge" placeholder="e.g. 45" min="1" max="120" required />
+          </div>
+          <div>
+            <label for="pSex">Sex</label>
+            <select id="pSex" required>
+              <option value="">Select</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="pDob">Date of Birth</label>
+            <input type="date" id="pDob" />
+          </div>
+          <div>
+            <label for="pContact">Contact</label>
+            <input type="text" id="pContact" placeholder="Phone or email" inputmode="email" />
+          </div>
+        </div>
+        </fieldset>
+      </div>
+
+      <div class="card" id="vitals-section">
+        <h2>Vital Signs Summary (for ML prediction)</h2>
+        <p class="card-intro-muted">When all required vital signs below are filled, the trend charts appear
+          automatically. Or use <strong>Load sample vitals</strong> for example values. Editing vitals updates the
+          charts.</p>
+        <fieldset class="form-section">
+          <legend class="sr-only">Vitals summary form</legend>
+        <div class="grid2">
+          <div>
+            <label for="hrMean">Heart Rate – Mean (bpm)</label>
+            <input type="number" id="hrMean" placeholder="e.g. 68" step="0.1" min="30" max="150" required />
+          </div>
+          <div>
+            <label for="hrMin">Heart Rate – Min (bpm)</label>
+            <input type="number" id="hrMin" placeholder="e.g. 52" step="0.1" min="30" max="150" required />
+          </div>
+          <div>
+            <label for="hrMax">Heart Rate – Max (bpm)</label>
+            <input type="number" id="hrMax" placeholder="e.g. 92" step="0.1" min="30" max="150" required />
+          </div>
+          <div>
+            <label for="hrStd">Heart Rate – Std (variability)</label>
+            <input type="number" id="hrStd" placeholder="e.g. 8" step="0.1" min="0" max="30" />
+          </div>
+          <div>
+            <label for="spo2Mean">SpO2 – Mean (%)</label>
+            <input type="number" id="spo2Mean" placeholder="e.g. 96" step="0.1" min="70" max="100" required />
+          </div>
+          <div>
+            <label for="spo2Min">SpO2 – Min (%)</label>
+            <input type="number" id="spo2Min" placeholder="e.g. 91" step="0.1" min="70" max="100" required />
+          </div>
+          <div>
+            <label for="stress">Stress Level (0–100)</label>
+            <input type="number" id="stress" placeholder="e.g. 35" step="0.1" min="0" max="100" required />
+          </div>
+          <div>
+            <label for="weight">Weight (kg)</label>
+            <input type="number" id="weight" placeholder="e.g. 70" step="0.1" min="20" max="300" />
+          </div>
+        </div>
+        </fieldset>
+        <div class="sample-vitals-wrap">
+          <button type="button" class="btn secondary" id="btnSample">Load sample vitals &amp; charts</button>
+        </div>
+      </div>
+
+      <div id="chartsCard" class="card charts-card" hidden>
+        <h2>Vitals Over Time – Charts</h2>
+        <p class="card-intro">Generated from your vital signs above. <strong>High / Mid / Low</strong> reference bands
+          are shown. Change values and the charts update while this section is visible.</p>
+        <div class="chart-wrap">
+          <canvas id="chartHR"></canvas>
+          <p class="chart-legend">Heart Rate: <span class="tag high">High</span> &gt;90 bpm · <span
+              class="tag mid">Mid</span> 60–90 bpm · <span class="tag low">Low</span> &lt;60 bpm</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartSpO2"></canvas>
+          <p class="chart-legend">SpO2: <span class="tag high">High</span> &gt;95% · <span class="tag mid">Mid</span>
+            90–95% · <span class="tag low">Low</span> &lt;90%</p>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="chartStress"></canvas>
+          <p class="chart-legend">Stress: <span class="tag low">Low</span> 0–33 · <span class="tag mid">Mid</span> 34–66
+            · <span class="tag high">High</span> 67–100</p>
+        </div>
+      </div>
+
+      <div class="card" id="predictionCard">
+        <h2>Disease Prediction</h2>
+        <button type="button" class="btn" id="btnPredict">Run disease prediction</button>
+        <p id="err" class="err"></p>
+        <div id="result">
+          <h2>Prediction Result</h2>
+          <p class="prediction" id="outPrediction"></p>
+          <p class="confidence" id="outConfidence"></p>
+          <p><strong>Recommended solution / treatment</strong></p>
+          <div class="solution" id="outSolution"></div>
+          <p style="margin-top: 1rem;">
+            <button type="button" class="btn" id="btnReport" style="display: none;">Download report (PDF)</button>
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div id="viewDashboard" class="view-panel">
+      <div class="card">
+        <h2>Patients &amp; reports</h2>
+        <p class="card-intro-muted">All prediction reports are saved on this device. Click a row or &quot;View&quot; to
+          see full patient details and vitals.</p>
+        <div style="display:flex; justify-content:flex-end; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+          <button type="button" class="btn secondary" id="btnClearHistory">Clear history</button>
+        </div>
+        <div id="reportsError" class="err" style="display: none;"></div>
+        <div id="reportsLoading" class="loading-msg" style="display: none;">Loading…</div>
+        <div id="reportsTableWrap" style="display: none;">
+          <table class="dashboard-table" id="reportsTable">
+            <thead>
+              <tr>
+                <th>Patient name</th>
+                <th>Patient ID</th>
+                <th>Age</th>
+                <th>Sex</th>
+                <th>Prediction</th>
+                <th>Confidence</th>
+                <th>Report date</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="reportsBody"></tbody>
+          </table>
+        </div>
+        <div id="reportsEmpty" style="display: none;" class="empty-msg">No reports yet. Run a diagnosis above to see
+          patients here.</div>
+      </div>
+
+      <div class="card" id="detailCard" style="display: none;">
+        <div class="detail-header">
+          <h2>Patient details</h2>
+          <button type="button" class="btn secondary" id="btnCloseDetail">Close</button>
+        </div>
+        <div id="detailContent"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>SleepDisorderDiagnosis@gmail.com</footer>
+
+  <script src="/static/js/app.js"></script>
+</body>
+
+</html>

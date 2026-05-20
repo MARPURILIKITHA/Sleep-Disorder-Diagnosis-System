@@ -1,0 +1,117 @@
+================================================================================
+  SLEEP DISORDER DIAGNOSIS - HOW TO RUN
+================================================================================
+
+REQUIREMENTS
+------------
+- Python 3.8 or higher
+- pip (Python package installer)
+
+================================================================================
+STEP 1: OPEN TERMINAL / COMMAND PROMPT
+================================================================================
+- On Windows: Open PowerShell or Command Prompt
+- Navigate to the project folder (e.g. Desktop\Likitha)
+
+================================================================================
+STEP 2: GO TO THE BACKEND FOLDER
+================================================================================
+  cd backend
+
+  (If you are already in Likitha folder, use:  cd backend)
+
+================================================================================
+STEP 3: INSTALL PYTHON DEPENDENCIES
+================================================================================
+  pip install -r requirements.txt
+
+  Wait until all packages are installed (FastAPI, uvicorn, scikit-learn,
+  reportlab, etc.).
+
+================================================================================
+STEP 4: START THE SERVER
+================================================================================
+  python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+
+  You should see something like:
+    "Uvicorn running on http://0.0.0.0:8000"
+
+  Keep this terminal window open while using the app.
+
+================================================================================
+STEP 5: OPEN THE WEBSITE IN YOUR BROWSER
+================================================================================
+  Open a web browser and go to:
+
+    http://localhost:8000
+
+  You will see the Sleep Disorder Diagnosis page.
+
+================================================================================
+HOW TO USE THE APP
+================================================================================
+1. Fill in Patient Details (name, ID, age, sex, etc.) - optional.
+2. Enter Vital Signs (heart rate, SpO2, stress) OR click "Load sample data & charts".
+3. View the charts (Heart Rate, SpO2, Stress with High/Mid/Low reference lines).
+4. Click "Run disease prediction" to get the ML prediction.
+5. Click "Download report (PDF)" to save the full report.
+
+================================================================================
+USE OF THE .BAT FILE (WINDOWS)
+================================================================================
+  What is run.bat?
+  -----------------
+  run.bat is a Windows batch file that automates starting the app. Instead of
+  opening a terminal and typing several commands, you run one file.
+
+  What does run.bat do?
+  ---------------------
+  1. Changes to the backend folder (where the Python app lives).
+  2. Runs "pip install -r requirements.txt" to install required packages.
+  3. Starts the server with "python -m uvicorn main:app --reload ...".
+  4. Shows the URL (http://localhost:8000) so you know where to open in browser.
+
+  How to use it?
+  --------------
+  1. Open File Explorer and go to your project folder.
+  2. Open the "backend" folder.
+  3. Double-click "run.bat".
+  4. A black command window will open. Wait until you see "Uvicorn running...".
+  5. Open your browser and go to:  http://localhost:8000
+  6. Keep the command window open while you use the app. Close it to stop the server.
+
+  When to use run.bat?
+  -------------------
+  - You prefer double-clicking instead of typing commands.
+  - You are on Windows and want a quick way to start the server.
+  - You want dependencies to be installed automatically before the server starts.
+
+  Location of the file:
+  --------------------
+  Likitha\backend\run.bat
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+- "uvicorn is not recognized"
+  Use:  python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
+  instead of:  uvicorn main:app ...
+
+- "pip is not recognized"
+  Make sure Python is installed and added to PATH. Reinstall Python and check
+  "Add Python to PATH" during installation.
+
+- Port 8000 already in use
+  Use a different port:  python -m uvicorn main:app --reload --port 8080
+  Then open:  http://localhost:8080
+
+- Prediction or report fails
+  Restart the server (Ctrl+C in the terminal, then run Step 4 again).
+
+================================================================================
+API DOCUMENTATION
+================================================================================
+  Once the server is running, you can view the API docs at:
+    http://localhost:8000/docs
+
+================================================================================
